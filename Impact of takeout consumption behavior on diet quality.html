@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>外卖消费行为对膳食质量影响研究</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #f4f7fb;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .main-title {
+            text-align: center;
+            background: white;
+            border-radius: 32px;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+        }
+        .main-title h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b1e33;
+            margin-bottom: 0.5rem;
+        }
+        .main-title .subtitle {
+            font-size: 1.1rem;
+            color: #54708f;
+        }
+        .section {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem 2rem 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0b1e33;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 1.4em;
+            background: linear-gradient(180deg, #2d7a9b, #5f9fc0);
+            border-radius: 4px;
+        }
+        .intro-text {
+            color: #1a3f53;
+            line-height: 1.8;
+            font-size: 1rem;
+            padding: 1.2rem 1.5rem;
+            background: #f8fbfe;
+            border-radius: 16px;
+            border-left: 4px solid #2d7a9b;
+            margin-bottom: 1.5rem;
+        }
+        .chart-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.8rem 1.5rem;
+            box-shadow: 0 8px 20px -6px rgba(0, 32, 64, 0.08);
+            border: 1px solid rgba(164, 192, 214, 0.25);
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+        .chart-card:hover {
+            box-shadow: 0 20px 28px -8px rgba(21, 76, 122, 0.12);
+            border-color: #cbdbe9;
+        }
+        .chart-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #1a3a4f;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-title span {
+            background: #e2ecf5;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.8rem;
+            color: #1e587b;
+            font-weight: 500;
+        }
+        .canvas-container {
+            position: relative;
+            height: 340px;
+            width: 100%;
+        }
+        .canvas-container.small {
+            height: 280px;
+        }
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .charts-row3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        @media (max-width: 900px) {
+            .charts-row, .charts-row3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .insight-box {
+            background: linear-gradient(135deg, #f8fbfe 0%, #f0f6fa 100%);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid #d9e6f2;
+        }
+        .insight-box h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0c3346;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .insight-item {
+            background: white;
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            border-left: 4px solid #3d8f9c;
+            box-shadow: 0 3px 10px rgba(0,30,50,0.05);
+        }
+        .insight-item strong {
+            color: #1a3a4f;
+        }
+        .insight-item .highlight {
+            color: #c0392b;
+            font-weight: 600;
+        }
+        .insight-item .positive {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .footnote {
+            margin-top: 1.5rem;
+            color: #708aa5;
+            font-size: 0.9rem;
+            text-align: right;
+            border-top: 1px dashed #b9d0e2;
+            padding-top: 1rem;
+        }
+        .footnote i {
+            font-style: normal;
+            background: #e1eff9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+        .data-table th {
+            background: #e2ecf5;
+            padding: 0.8rem;
+            text-align: center;
+            font-weight: 600;
+            color: #1a3a4f;
+            border: 1px solid #d9e2ec;
+        }
+        .data-table td {
+            padding: 0.7rem;
+            text-align: center;
+            border: 1px solid #d9e2ec;
+        }
+        .data-table tr:nth-child(even) {
+            background: #f8fbfe;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-warning {
+            background: #fef3cd;
+            color: #856404;
+        }
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- 主标题 -->
+    <div class="main-title">
+        <h1>🍱 外卖消费行为对膳食质量影响研究</h1>
+        <p class="subtitle">基于班级25名同学的问卷调查分析 · 数据采集时间：2026年3月</p>
+    </div>
+
+    <!-- 1. 样本特征 -->
+    <div class="section">
+        <div class="section-title">1 样本特征</div>
+        <div class="intro-text">
+            本研究共收集25份有效问卷。女性受访者占比60%（15人），男性占比40%（10人）。月生活费2000元以上占48%，1500-2000元占44%。自评健康"很好"或"好"占72%，"一般"或"很不好"占28%。
+        </div>
+        <div class="charts-row3">
+            <div class="chart-card">
+                <div class="chart-title">📊 性别分布</div>
+                <div class="canvas-container small">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📊 月生活费</div>
+                <div class="canvas-container small">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📊 自评健康</div>
+                <div class="canvas-container small">
+                    <canvas id="healthChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 外卖消费行为 -->
+    <div class="section">
+        <div class="section-title">2 外卖消费行为概览</div>
+        <div class="intro-text">
+            超过一半（56%）的学生每周至少订购1次外卖。低频组（<1次/周）占44%，中频组（1-3次/周）占32%，高频组（≥4次/周）占24%。
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">📊 外卖订购频率分布 <span>分组统计</span></div>
+            <div class="canvas-container">
+                <canvas id="frequencyChart"></canvas>
+            </div>
+        </div>
+        <div class="insight-box">
+            <h3>🔍 频率分组说明</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>低频组</strong>（n=11）：&lt;1次/周</div>
+                <div class="insight-item"><strong>中频组</strong>（n=8）：1-3次/周</div>
+                <div class="insight-item"><strong>高频组</strong>（n=6）：≥4次/周（含每天）</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 膳食质量核心指标 -->
+    <div class="section">
+        <div class="section-title">3 膳食质量核心指标</div>
+        <div class="chart-card">
+            <div class="chart-title">📊 膳食质量核心指标达标率 <span>总体情况</span></div>
+            <div class="canvas-container">
+                <canvas id="qualityOverviewChart"></canvas>
+            </div>
+        </div>
+        <div class="insight-box">
+            <h3>🔍 指标分析</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>荤素各半</strong>：56%达标，仍有44%搭配不均衡</div>
+                <div class="insight-item"><strong>每天早餐</strong>：仅24%达标，<span class="highlight">早餐缺失问题突出</span></div>
+                <div class="insight-item"><strong>蔬果≥4次/周</strong>：40%达标，整体摄入偏低</div>
+                <div class="insight-item"><strong>进餐规律</strong>：仅24%达标，多数学生进餐不规律</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 外卖频率与膳食质量 -->
+    <div class="section">
+        <div class="section-title">4 外卖频率与膳食质量的关系</div>
+        <div class="chart-card">
+            <div class="chart-title">📊 不同频率组膳食指标达标率对比 <span>核心发现</span></div>
+            <div class="canvas-container">
+                <canvas id="freqVsQualityChart"></canvas>
+            </div>
+        </div>
+        <div class="insight-box">
+            <h3>🔍 关键发现</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>蔬果摄入</strong>：低频组54.5% → 高频组<span class="highlight">16.7%</span>，显著下降</div>
+                <div class="insight-item"><strong>进餐规律</strong>：低频组27.3% → 高频组33.3%，略有波动</div>
+                <div class="insight-item"><strong>早餐习惯</strong>：中频组仅<span class="highlight">12.5%</span>达标，最低</div>
+                <div class="insight-item"><strong>结论</strong>：高频外卖与蔬果摄入不足明确负相关</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 三高偏好与膳食质量 -->
+    <div class="section">
+        <div class="section-title">5 三高偏好与膳食质量的关系</div>
+        <div class="chart-card">
+            <div class="chart-title">📊 三高偏好组膳食指标对比 <span>行为差异</span></div>
+            <div class="canvas-container">
+                <canvas id="highPrefChart"></canvas>
+            </div>
+        </div>
+        <div class="insight-box">
+            <h3>🔍 分析结论</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>荤素各半</strong>：低偏好组63.6% vs 高偏好组50.0%</div>
+                <div class="insight-item"><strong>蔬果摄入</strong>：两组差异不大（45.5% vs 35.7%）</div>
+                <div class="insight-item"><strong>结论</strong>：三高偏好与部分膳食指标呈负相关</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 因外卖不适与膳食质量 -->
+    <div class="section">
+        <div class="section-title">6 因外卖身体不适与膳食质量的关系</div>
+        <div class="chart-card">
+            <div class="chart-title">📊 因外卖不适组膳食指标对比 <span>明显差异</span></div>
+            <div class="canvas-container">
+                <canvas id="discomfortChart"></canvas>
+            </div>
+        </div>
+        <div class="insight-box">
+            <h3>🔍 重要发现</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>每天早餐</strong>：未曾不适组35.3% vs 曾不适组<span class="highlight">0%</span></div>
+                <div class="insight-item"><strong>进餐规律</strong>：未曾不适组35.3% vs 曾不适组<span class="highlight">0%</span></div>
+                <div class="insight-item"><strong>结论</strong>：曾因外卖不适的学生基础饮食行为<span class="highlight">普遍紊乱</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 营养关注度 -->
+    <div class="section">
+        <div class="section-title">7 营养关注度与膳食质量的关系</div>
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-title">📊 营养关注度对比</div>
+                <div class="canvas-container">
+                    <canvas id="nutritionChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">📊 综合影响热力图</div>
+                <div class="canvas-container">
+                    <canvas id="heatmapChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. 数据汇总表 -->
+    <div class="section">
+        <div class="section-title">8 数据汇总表</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>分组维度</th>
+                    <th>组别</th>
+                    <th>n</th>
+                    <th>荤素各半</th>
+                    <th>每天早餐</th>
+                    <th>蔬果≥4次</th>
+                    <th>进餐规律</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="3">外卖频率</td>
+                    <td>低频组</td>
+                    <td>11</td>
+                    <td>72.7%</td>
+                    <td>27.3%</td>
+                    <td><span class="badge badge-success">54.5%</span></td>
+                    <td>27.3%</td>
+                </tr>
+                <tr>
+                    <td>中频组</td>
+                    <td>8</td>
+                    <td>37.5%</td>
+                    <td><span class="badge badge-danger">12.5%</span></td>
+                    <td>37.5%</td>
+                    <td><span class="badge badge-danger">12.5%</span></td>
+                </tr>
+                <tr>
+                    <td>高频组</td>
+                    <td>6</td>
+                    <td>50.0%</td>
+                    <td>33.3%</td>
+                    <td><span class="badge badge-danger">16.7%</span></td>
+                    <td>33.3%</td>
+                </tr>
+                <tr>
+                    <td rowspan="2">三高偏好</td>
+                    <td>低偏好</td>
+                    <td>11</td>
+                    <td>63.6%</td>
+                    <td>18.2%</td>
+                    <td>45.5%</td>
+                    <td>18.2%</td>
+                </tr>
+                <tr>
+                    <td>高偏好</td>
+                    <td>14</td>
+                    <td>50.0%</td>
+                    <td>28.6%</td>
+                    <td>35.7%</td>
+                    <td>28.6%</td>
+                </tr>
+                <tr>
+                    <td rowspan="2">因外卖不适</td>
+                    <td>未曾不适</td>
+                    <td>17</td>
+                    <td>58.8%</td>
+                    <td><span class="badge badge-success">35.3%</span></td>
+                    <td>41.2%</td>
+                    <td><span class="badge badge-success">35.3%</span></td>
+                </tr>
+                <tr>
+                    <td>曾不适</td>
+                    <td>8</td>
+                    <td>50.0%</td>
+                    <td><span class="badge badge-danger">0%</span></td>
+                    <td>37.5%</td>
+                    <td><span class="badge badge-danger">0%</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 9. 研究结论 -->
+    <div class="section">
+        <div class="section-title">9 研究结论</div>
+        <div class="insight-box">
+            <h3>📝 主要发现</h3>
+            <div class="insight-list">
+                <div class="insight-item"><strong>① 外卖频率与膳食质量负相关</strong>：高频组蔬果达标率仅16.7%，远低于低频组54.5%</div>
+                <div class="insight-item"><strong>② 三高偏好影响膳食结构</strong>：高偏好组荤素搭配达标率更低</div>
+                <div class="insight-item"><strong>③ 因外卖不适者基础饮食行为更差</strong>：曾不适组早餐、规律达标率均为0%</div>
+                <div class="insight-item"><strong>④ 营养关注对部分指标有正向作用</strong>：但效果有限，需更全面的营养教育</div>
+            </div>
+        </div>
+        <div class="footnote">
+            <i>数据来源：问卷星收集 · N=25 · 采集时间：2026年3月</i> &nbsp; 图表交互：悬停显示详细数值
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const COLORS = {
+        blue: '#5f9fc0',
+        orange: '#e68c7c',
+        green: '#4f9e7a',
+        red: '#c0392b',
+        purple: '#9b59b6',
+        grey: '#d9e2ec'
+    };
+
+    Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0f2a3b';
+    Chart.defaults.plugins.legend.position = 'bottom';
+
+    // 性别分布
+    new Chart(document.getElementById('genderChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['女', '男'],
+            datasets: [{ data: [15, 10], backgroundColor: [COLORS.orange, COLORS.blue], borderWidth: 0 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw}人 (${ctx.raw/25*100}%)` } } }
+        }
+    });
+
+    // 月生活费
+    new Chart(document.getElementById('expenseChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['2000以上', '1500-2000', '1000-1500'],
+            datasets: [{ data: [12, 11, 2], backgroundColor: ['#3d7a9b', COLORS.blue, '#a8d5e5'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // 自评健康
+    new Chart(document.getElementById('healthChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['很好', '好', '一般', '很不好'],
+            datasets: [{ data: [9, 9, 6, 1], backgroundColor: [COLORS.green, COLORS.blue, COLORS.orange, COLORS.red], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // 外卖频率
+    new Chart(document.getElementById('frequencyChart'), {
+        type: 'bar',
+        data: {
+            labels: ['<1次/周', '1-3次/周', '4-6次/周', '1-2次/天', '≥3次/天'],
+            datasets: [{
+                label: '人数',
+                data: [11, 8, 3, 2, 1],
+                backgroundColor: [COLORS.blue, COLORS.blue, COLORS.orange, COLORS.orange, COLORS.red],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: COLORS.grey } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 膳食质量概览
+    new Chart(document.getElementById('qualityOverviewChart'), {
+        type: 'bar',
+        data: {
+            labels: ['荤素各半', '每天早餐', '蔬果≥4次/周', '进餐有规律'],
+            datasets: [{
+                label: '达标率',
+                data: [56.0, 24.0, 40.0, 24.0],
+                backgroundColor: [COLORS.blue, COLORS.orange, COLORS.green, COLORS.purple],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `达标率: ${ctx.raw}%` } } },
+            scales: { y: { beginAtZero: true, max: 70, grid: { color: COLORS.grey }, title: { display: true, text: '达标率 (%)' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 外卖频率vs膳食质量
+    new Chart(document.getElementById('freqVsQualityChart'), {
+        type: 'bar',
+        data: {
+            labels: ['荤素各半', '每天早餐', '蔬果≥4次/周', '进餐有规律'],
+            datasets: [
+                { label: '低频组(n=11)', data: [72.7, 27.3, 54.5, 27.3], backgroundColor: COLORS.blue, borderRadius: 4 },
+                { label: '中频组(n=8)', data: [37.5, 12.5, 37.5, 12.5], backgroundColor: COLORS.orange, borderRadius: 4 },
+                { label: '高频组(n=6)', data: [50.0, 33.3, 16.7, 33.3], backgroundColor: COLORS.green, borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 90, grid: { color: COLORS.grey }, title: { display: true, text: '达标率 (%)' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 三高偏好
+    new Chart(document.getElementById('highPrefChart'), {
+        type: 'bar',
+        data: {
+            labels: ['荤素各半', '每天早餐', '蔬果≥4次/周', '进餐有规律'],
+            datasets: [
+                { label: '低三高偏好(n=11)', data: [63.6, 18.2, 45.5, 18.2], backgroundColor: COLORS.blue, borderRadius: 4 },
+                { label: '高三高偏好(n=14)', data: [50.0, 28.6, 35.7, 28.6], backgroundColor: COLORS.orange, borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 80, grid: { color: COLORS.grey }, title: { display: true, text: '达标率 (%)' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 因外卖不适
+    new Chart(document.getElementById('discomfortChart'), {
+        type: 'bar',
+        data: {
+            labels: ['荤素各半', '每天早餐', '蔬果≥4次/周', '进餐有规律'],
+            datasets: [
+                { label: '未曾不适(n=17)', data: [58.8, 35.3, 41.2, 35.3], backgroundColor: COLORS.blue, borderRadius: 4 },
+                { label: '曾不适(n=8)', data: [50.0, 0.0, 37.5, 0.0], backgroundColor: COLORS.red, borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 70, grid: { color: COLORS.grey }, title: { display: true, text: '达标率 (%)' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 营养关注度
+    new Chart(document.getElementById('nutritionChart'), {
+        type: 'bar',
+        data: {
+            labels: ['荤素各半', '每天早餐', '蔬果≥4次/周', '进餐有规律'],
+            datasets: [
+                { label: '注意营养(n=12)', data: [58.3, 25.0, 33.3, 25.0], backgroundColor: COLORS.green, borderRadius: 4 },
+                { label: '不注意营养(n=13)', data: [53.8, 23.1, 46.2, 23.1], backgroundColor: COLORS.orange, borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 70, grid: { color: COLORS.grey }, title: { display: true, text: '达标率 (%)' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 热力图（用堆叠条形图模拟）
+    new Chart(document.getElementById('heatmapChart'), {
+        type: 'bar',
+        data: {
+            labels: ['蔬果摄入', '早餐习惯', '荤素搭配', '进餐规律'],
+            datasets: [
+                { label: '外卖频率影响', data: [37.8, 14.8, 22.7, -6.0], backgroundColor: COLORS.blue, borderRadius: 4 },
+                { label: '因不适影响', data: [3.7, 35.3, 8.8, 35.3], backgroundColor: COLORS.red, borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { title: { display: true, text: '负向影响程度（达标率差值%）', position: 'top' } },
+            scales: { y: { grid: { color: COLORS.grey }, title: { display: true, text: '差值%' } }, x: { grid: { display: false } } }
+        }
+    });
+
+})();
+</script>
+</body>
+</html>
